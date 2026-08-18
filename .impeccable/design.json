@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-18T11:31:43Z",
+  "title": "Design System: Traffy",
+  "extensions": {
+    "colorMeta": {
+      "mineral-canvas": {
+        "role": "neutral",
+        "displayName": "Минеральный холст",
+        "canonical": "#edf2f0",
+        "tonalRamp": ["#17201e", "#2d3936", "#46544f", "#66756f", "#8d9b96", "#b4bfbb", "#d7dfdc", "#edf2f0"]
+      },
+      "paper-surface": {
+        "role": "neutral",
+        "displayName": "Бумажная поверхность",
+        "canonical": "#f9fbfa",
+        "tonalRamp": ["#18201d", "#303a36", "#4b5752", "#6d7a75", "#95a19c", "#bdc6c2", "#e0e5e3", "#f9fbfa"]
+      },
+      "deep-ink": {
+        "role": "neutral",
+        "displayName": "Глубокие чернила",
+        "canonical": "#112a2e",
+        "tonalRamp": ["#071417", "#112a2e", "#29464a", "#466467", "#698587", "#91a8a9", "#becdcd", "#edf4f3"]
+      },
+      "transit-hero": {
+        "role": "primary",
+        "displayName": "Транзитная глубина",
+        "canonical": "#17383b",
+        "tonalRamp": ["#091719", "#17383b", "#31565a", "#50777a", "#759a9c", "#9fbcbc", "#c9dcdc", "#edf5f4"]
+      },
+      "signal-teal": {
+        "role": "primary",
+        "displayName": "Сигнальный бирюзовый",
+        "canonical": "#126e69",
+        "tonalRamp": ["#06211f", "#0b3b38", "#105954", "#147a74", "#31a098", "#62c2ba", "#9de0da", "#dcf5f2"]
+      },
+      "route-coral": {
+        "role": "secondary",
+        "displayName": "Маршрутный коралл",
+        "canonical": "#d46d52",
+        "tonalRamp": ["#35140e", "#60281e", "#8d3e2e", "#b85641", "#d97861", "#e99e8d", "#f4c9be", "#fbedE9"]
+      },
+      "route-gold": {
+        "role": "secondary",
+        "displayName": "Маршрутное золото",
+        "canonical": "#c09a3d",
+        "tonalRamp": ["#2d2208", "#524013", "#79601e", "#a1812c", "#c6a54f", "#ddc37f", "#ede0b2", "#f8f2de"]
+      },
+      "route-blue": {
+        "role": "secondary",
+        "displayName": "Маршрутный синий",
+        "canonical": "#4c7891",
+        "tonalRamp": ["#10232d", "#1d4052", "#2e5e76", "#4c7891", "#739bb0", "#9dbac9", "#c7d7df", "#edf3f6"]
+      },
+      "night-canvas": {
+        "role": "neutral",
+        "displayName": "Ночной холст",
+        "canonical": "#0d1719",
+        "tonalRamp": ["#0d1719", "#1f2c2f", "#39484a", "#566668", "#788789", "#9eaaaa", "#c6cecd", "#eff3f2"]
+      },
+      "night-signal": {
+        "role": "primary",
+        "displayName": "Ночной сигнал",
+        "canonical": "#5bc9bc",
+        "tonalRamp": ["#072521", "#0d433c", "#176259", "#268278", "#45a79b", "#70cbbf", "#a8e4dc", "#def6f2"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Измерение", "purpose": "Общее время и число доменов." },
+      "headline": { "displayName": "Бренд", "purpose": "Короткий lockup Traffy." },
+      "title": { "displayName": "Секция", "purpose": "Заголовки ритма и доменов." },
+      "body": { "displayName": "Рабочий текст", "purpose": "Домены и текущий маршрут." },
+      "label": { "displayName": "Метаданные", "purpose": "Оси, посещения, badges и локальное хранение." }
+    },
+    "shadows": [
+      { "name": "hero-ambient", "value": "0 10px 28px rgba(18, 48, 48, 0.1)", "purpose": "Единственный выраженный фокусный уровень." },
+      { "name": "selected-tab", "value": "0 2px 7px rgba(20, 54, 53, 0.08)", "purpose": "Отделяет выбранный период от rail." },
+      { "name": "brand-mark", "value": "0 3px 9px rgba(14, 45, 46, 0.17)", "purpose": "Локальная глубина иконки расширения." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "Быстрый вход и отзывчивое feedback-движение." },
+      { "name": "surface-entry", "value": "180ms opacity + translateY(4px)", "purpose": "Один authored момент при открытии popup." },
+      { "name": "press-feedback", "value": "120ms scale(0.97)", "purpose": "Тактильная обратная связь controls." },
+      { "name": "state-crossfade", "value": "140ms opacity + scale(0.95→1)", "purpose": "Прерываемая смена pause/play." }
+    ],
+    "breakpoints": [
+      { "name": "chrome-popup", "value": "420px fixed" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Tracking Control",
+      "kind": "button",
+      "refersTo": "tracking-control",
+      "description": "Компактное управление паузой с authored line icon и прерываемым Crossfade.",
+      "html": "<button class=\"ds-tracking\" aria-label=\"Приостановить отслеживание\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 6.5v11M16 6.5v11\"/></svg></button>",
+      "css": ".ds-tracking{display:grid;width:34px;height:34px;padding:0;place-items:center;color:var(--ink,#112a2e);border:1px solid var(--line,#d5e0dc);border-radius:10px;background:var(--surface,#f9fbfa);cursor:pointer;transition:transform 120ms cubic-bezier(.23,1,.32,1),border-color 120ms ease,background-color 120ms ease}.ds-tracking svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.ds-tracking:hover{background:var(--surface-muted,#f0f5f3)}.ds-tracking:focus-visible{outline:2px solid var(--focus,#e07052);outline-offset:2px}.ds-tracking:active{transform:scale(.97)}"
+    },
+    {
+      "name": "Range Tab",
+      "kind": "nav",
+      "refersTo": "range-tab",
+      "description": "Спокойный период внутри трёхколоночного rail.",
+      "html": "<button class=\"ds-range-tab\">7 дней</button>",
+      "css": ".ds-range-tab{height:29px;padding:0 10px;color:var(--muted,#617477);font:600 12px -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;border:0;border-radius:9px;background:transparent;cursor:pointer;transition:transform 120ms cubic-bezier(.23,1,.32,1),color 120ms ease,background-color 120ms ease}.ds-range-tab:hover{color:var(--ink,#112a2e);background:color-mix(in srgb,var(--ink,#112a2e) 5%,transparent)}.ds-range-tab:focus-visible{outline:2px solid var(--focus,#e07052);outline-offset:2px}.ds-range-tab:active{transform:scale(.97)}"
+    },
+    {
+      "name": "Active Range Tab",
+      "kind": "nav",
+      "refersTo": "range-tab-active",
+      "description": "Выбранный период с бумажной поверхностью и короткой тенью.",
+      "html": "<button class=\"ds-range-tab-active\" aria-selected=\"true\">Сегодня</button>",
+      "css": ".ds-range-tab-active{height:29px;padding:0 10px;color:var(--ink,#112a2e);font:600 12px -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;border:0;border-radius:9px;background:var(--surface,#f9fbfa);box-shadow:0 2px 7px rgba(20,54,53,.08);cursor:pointer}.ds-range-tab-active:focus-visible{outline:2px solid var(--focus,#e07052);outline-offset:2px}.ds-range-tab-active:active{transform:scale(.97)}"
+    },
+    {
+      "name": "Hero Panel",
+      "kind": "card",
+      "refersTo": "hero-panel",
+      "description": "Единственный выраженный слой: общий итог и распределение внимания.",
+      "html": "<section class=\"ds-hero\"><p>Сегодня в вебе</p><strong>2ч 10м</strong><span>+14% по сравнению с вчера</span></section>",
+      "css": ".ds-hero{padding:12px 13px 10px;color:var(--hero-ink,#f2f8f5);border:1px solid color-mix(in srgb,var(--hero,#17383b) 70%,white);border-radius:12px;background:var(--hero,#17383b);box-shadow:0 10px 28px rgba(18,48,48,.1);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-hero p{margin:0;color:#b9cbc6;font-size:12px}.ds-hero strong{display:block;margin-top:3px;font-size:32px;font-variant-numeric:tabular-nums;letter-spacing:-.04em;line-height:1.05}.ds-hero span{display:block;margin-top:8px;color:#b9cbc6;font-size:11px}"
+    },
+    {
+      "name": "Data Panel",
+      "kind": "card",
+      "refersTo": "data-panel",
+      "description": "Плоская аналитическая поверхность для графика или списка доменов.",
+      "html": "<section class=\"ds-data-panel\"><h2>Ритм дня</h2><p>Активное время по часам</p></section>",
+      "css": ".ds-data-panel{padding:11px;color:var(--ink,#112a2e);border:1px solid var(--line,#d5e0dc);border-radius:12px;background:var(--surface,#f9fbfa);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-data-panel h2{margin:0;font-size:14px;font-weight:650;letter-spacing:-.015em}.ds-data-panel p{margin:2px 0 0;color:var(--muted,#617477);font-size:10px}"
+    },
+    {
+      "name": "Stat Badge",
+      "kind": "chip",
+      "refersTo": "stat-badge",
+      "description": "Ненажимаемая локальная сводка, связанная с данными секции.",
+      "html": "<span class=\"ds-stat\">17 переходов</span>",
+      "css": ".ds-stat{display:inline-block;padding:4px 7px;color:var(--accent,#126e69);font:650 10px -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums;border-radius:7px;background:var(--accent-soft,#d9ece8)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Минеральный маршрутный прибор",
+    "overview": "Traffy выглядит как компактный инструмент наблюдения за потоком, а не как универсальный набор dashboard-карточек. Минеральные поверхности, тонкие маршрутные линии, приглушённые сигнальные цвета и табличные цифры помогают прочитать итог, ритм и направления внимания за несколько секунд. Система рассчитана на фиксированную панель Chrome и автоматически меняет световые значения через prefers-color-scheme.",
+    "keyCharacteristics": [
+      "фиксированный инструментальный холст шириной 420px",
+      "один тёмный фокусный блок и спокойные вторичные поверхности",
+      "маршрутные цвета кодируют данные, а не украшают фон",
+      "табличные цифры и авторские line-иконки",
+      "локальная приватность остаётся частью видимой композиции"
+    ],
+    "rules": [
+      { "name": "The Route Color Rule", "body": "Сигнальный цвет всегда кодирует состояние или категорию данных; он не становится декоративной заливкой больших областей.", "section": "colors" },
+      { "name": "The Theme Parity Rule", "body": "Тёмная тема меняет светлоту и контраст, но не перестраивает иерархию и не меняет смысл цветов.", "section": "colors" },
+      { "name": "The Measurement Voice Rule", "body": "Крупный системный шрифт разрешён только для числового измерения; он не используется как декоративный display-голос.", "section": "typography" },
+      { "name": "The One Elevated Surface Rule", "body": "Только фокусный итог получает выраженную высоту; остальные секции остаются тонально плоскими.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do показывать полезный итог раньше controls и объяснений.",
+      "Do кодировать домены одинаковыми маршрутными цветами в кольце, списке и meter.",
+      "Do использовать табличные цифры для времени, процентов и посещений.",
+      "Do сохранять тёмную и светлую темы семантически эквивалентными.",
+      "Do ограничивать motion состоянием и обратной связью, а не жизнью «в фоне»."
+    ],
+    "donts": [
+      "Don't добавлять удалённые шрифты, изображения, analytics или декоративные сетевые зависимости.",
+      "Don't анимировать графики, live-dot или списки постоянно.",
+      "Don't превращать каждую метрику в отдельную одинаковую карточку.",
+      "Don't использовать цвет без связи с данными или состоянием.",
+      "Don't заменять авторские line-иконки Unicode-глифами или emoji."
+    ]
+  }
+}

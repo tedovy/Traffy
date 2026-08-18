@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Traffy">
+  <rect width="128" height="128" rx="30" fill="#080808"/>
+  <rect x="1" y="1" width="126" height="126" rx="29" fill="none" stroke="#292929" stroke-width="2"/>
+  <path d="M67 24a40 40 0 0 1 34 21" fill="none" stroke="#f6671e" stroke-linecap="round" stroke-width="11"/>
+  <path d="M104 57a40 40 0 0 1-13 36" fill="none" stroke="#ffd9c2" stroke-linecap="round" stroke-width="11"/>
+  <path d="M80 101a40 40 0 0 1-36-8" fill="none" stroke="#bcb8b4" stroke-linecap="round" stroke-width="11"/>
+  <path d="M32 82a40 40 0 0 1-3-31" fill="none" stroke="#666666" stroke-linecap="round" stroke-width="11"/>
+  <path d="m43 72 12-13 10 8 19-21" fill="none" stroke="#f7f5f2" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
+  <circle cx="84" cy="46" r="4" fill="#f6671e"/>
+</svg>

@@ -1,0 +1,26 @@
+# macOS and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# JavaScript tooling
+node_modules/
+coverage/
+dist/
+*.log
+
+# Local Chrome test profiles and packaged builds
+.chrome-profile/
+chrome-profile/
+*.crx
+*.zip
+
+# Generated visual-review captures
+.impeccable/review/*.png

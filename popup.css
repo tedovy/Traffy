@@ -180,28 +180,37 @@ h1 {
 
 .local-clock {
   display: grid;
-  min-width: 62px;
-  min-height: 38px;
-  padding: 5px 9px;
-  text-align: right;
+  grid-template-rows: 13px 9px;
+  width: 62px;
+  height: 38px;
+  box-sizing: border-box;
+  padding: 6px 8px 5px;
+  text-align: center;
   border: 1px solid var(--line);
   border-radius: 13px;
   background: var(--surface-raised);
   align-content: center;
+  justify-items: center;
+  row-gap: 2px;
 }
 
 .local-clock strong {
+  display: block;
+  width: 100%;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   font-weight: 680;
-  line-height: 1.1;
+  line-height: 13px;
+  white-space: nowrap;
 }
 
 .local-clock span {
-  margin-top: 2px;
+  display: block;
+  width: 100%;
+  margin: 0;
   color: var(--quiet);
   font-size: 8px;
-  line-height: 1;
+  line-height: 9px;
   white-space: nowrap;
 }
 
@@ -1298,8 +1307,9 @@ h1 {
   }
 
   .local-clock {
-    min-width: 48px;
-    text-align: center;
+    grid-template-rows: 1fr;
+    width: 54px;
+    padding: 0 7px;
   }
 
   .active-route {

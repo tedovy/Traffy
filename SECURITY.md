@@ -17,6 +17,8 @@ and keystrokes. The resulting daily aggregates stay in `chrome.storage.local`.
 - Runtime messages are reachable only by this extension because no external
   connection surface is declared.
 - The popup creates untrusted domain labels with `textContent`, never HTML.
+- JSON export is initiated by the user, assembled from the same local aggregate
+  ledger, and downloaded directly by the popup without a network destination.
 - The destructive clear action requires two presses within three seconds.
 - A stale checkpoint is capped at two minutes, limiting incorrect time
   accumulation after sleep, suspension, or service-worker interruption.
@@ -28,7 +30,8 @@ and keystrokes. The resulting daily aggregates stay in `chrome.storage.local`.
 - A repository search found no network, dynamic-code, continuous-timer, or
   HTML-injection primitives in extension source.
 - The popup was exercised in the local browser preview for range changes,
-  pause/resume, visible data, and authored SVG rendering.
+  pause/resume, export feedback, two-step clearing without layout shift, and
+  authored SVG rendering including the extreme 95/5 ring distribution.
 
 ## Strix status
 

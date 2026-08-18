@@ -9,14 +9,13 @@
   </head>
   <body>
     <!--
-      THESIS: Traffy is a black attention ledger with an orange analytical trace, not a stack of teal metric cards.
-      OWN-WORLD: Carbon-black fields, warm-white type, #F6671E signal orange, peach and graphite comparison tones, hairline grids, and open rounded arcs.
-      STORY: Read total and change, inspect the time trace, see concentration by site, then act on one plain-language observation or export the ledger.
-      FIRST VIEWPORT: A 420px toolbar panel opens on header, sliding period rail, three-column KPI ledger, and a full-width orange line chart; distribution follows immediately.
-      FORM: Brief-pinned operational analytics instrument, code-led direct extension path, seed TRAFFY-BLACK-ORANGE-02.
-      FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+      THESIS: Traffy is a rounded black attention ledger with one orange analytical trace.
+      OWN-WORLD: Carbon fields, warm-white type, signal orange, peach and graphite categories, soft 16px corners, hairline grids, and separated arcs.
+      STORY: Read total and trend, inspect the local-time trace, understand the observation and distribution, then explore every domain.
+      FIRST VIEWPORT: A 420px popup opens on the system-time header, period rail, dominant time total, supporting KPIs, and the orange activity trace.
+      FORM: Brief-pinned operational analytics instrument, code-led direct extension path, seed TRAFFY-BLACK-ORANGE-03.
     -->
-    <main class="app" aria-label="Traffy — локальная аналитика веб-времени">
+    <main class="app" aria-label="Traffy, локальная аналитика веб-времени">
       <header class="app-header">
         <div class="brand-lockup">
           <img class="brand-mark" src="icons/icon32.png" alt="" width="32" height="32" />
@@ -26,20 +25,26 @@
           </div>
         </div>
 
-        <button
-          class="icon-button tracking-button"
-          id="trackingToggle"
-          type="button"
-          aria-label="Приостановить отслеживание"
-          aria-pressed="true"
-        >
-          <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M8 6.5v11M16 6.5v11" />
-          </svg>
-          <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m9 6.5 8 5.5-8 5.5Z" />
-          </svg>
-        </button>
+        <div class="header-actions">
+          <div class="local-clock" id="localClock" title="Время и часовой пояс компьютера">
+            <strong id="localTime">…</strong>
+            <span id="localZone">местное время</span>
+          </div>
+          <button
+            class="icon-button tracking-button"
+            id="trackingToggle"
+            type="button"
+            aria-label="Приостановить отслеживание"
+            aria-pressed="true"
+          >
+            <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 6.5v11M16 6.5v11" />
+            </svg>
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 6.5 8 5.5-8 5.5Z" />
+            </svg>
+          </button>
+        </div>
       </header>
 
       <nav class="range-rail" id="rangeRail" data-active="1" role="tablist" aria-label="Период статистики">
@@ -51,7 +56,7 @@
       <div class="dashboard-content" id="dashboardContent">
         <section class="overview-panel" aria-labelledby="periodLabel">
           <div class="overview-heading">
-            <div>
+            <div class="heading-copy">
               <h2 id="periodLabel">Сегодня</h2>
               <p id="periodComparison">Собираем локальную статистику</p>
             </div>
@@ -64,41 +69,69 @@
           <dl class="kpi-strip">
             <div class="kpi-cell kpi-primary">
               <dt>Активное время</dt>
-              <dd id="totalTime">—</dd>
+              <dd id="totalTime">…</dd>
             </div>
-            <div class="kpi-cell">
+            <div class="kpi-cell kpi-supporting">
               <dt>Переходы</dt>
-              <dd id="visitCount">—</dd>
-              <small id="switchRate">— в час</small>
+              <dd id="visitCount">…</dd>
+              <small id="switchRate">… в час</small>
             </div>
-            <div class="kpi-cell">
+            <div class="kpi-cell kpi-supporting">
               <dt id="averageLabel">Активных часов</dt>
-              <dd id="averageValue">—</dd>
-              <small id="activeDaysValue">—</small>
+              <dd id="averageValue">…</dd>
+              <small id="activeDaysValue">…</small>
             </div>
           </dl>
 
           <div class="chart-heading">
-            <div>
+            <div class="heading-copy">
               <h3 id="timelineTitle">Активность по времени</h3>
-              <p id="timelineCaption">Каждая точка — один час</p>
+              <p id="timelineCaption">Одна точка соответствует одному часу</p>
             </div>
             <div class="peak-stat">
               <span>Пик</span>
-              <strong id="peakValue">—</strong>
+              <strong id="peakValue">…</strong>
             </div>
           </div>
 
           <svg class="timeline-chart" id="timelineChart" viewBox="0 0 376 124" role="img" aria-label="График активности"></svg>
+
+          <dl class="signal-strip" aria-label="Ключевые показатели периода">
+            <div>
+              <dt>Средний отрезок</dt>
+              <dd id="averageVisitValue">…</dd>
+            </div>
+            <div>
+              <dt>Охват</dt>
+              <dd id="coverageValue">…</dd>
+              <small id="coverageCaption">активных часов</small>
+            </div>
+            <div>
+              <dt>Изменение</dt>
+              <dd id="changeValue">…</dd>
+              <small id="changeCaption">к прошлому периоду</small>
+            </div>
+          </dl>
+        </section>
+
+        <section class="insight-panel" aria-labelledby="insightTitle">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 16.5 9 11l3 3 7-8" />
+            <path d="M15 6h4v4" />
+          </svg>
+          <div>
+            <h2 id="insightTitle">Наблюдение</h2>
+            <p id="insightText">Traffy сформулирует наблюдение после первой активной минуты.</p>
+          </div>
         </section>
 
         <section class="distribution-panel" aria-labelledby="distributionTitle">
           <div class="section-heading">
-            <div>
-              <h2 id="distributionTitle">Распределение</h2>
-              <p>Доля времени по доменам</p>
+            <div class="heading-copy">
+              <h2 id="distributionTitle">Распределение внимания</h2>
+              <p>Доля времени по ведущим доменам</p>
             </div>
-            <span class="compact-stat" id="topThreeShare">—</span>
+            <span class="compact-stat" id="topThreeShare">…</span>
           </div>
 
           <div class="distribution-body">
@@ -116,26 +149,39 @@
           </div>
         </section>
 
-        <section class="insight-panel" aria-labelledby="insightTitle">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 16.5 9 11l3 3 7-8" />
-            <path d="M15 6h4v4" />
-          </svg>
-          <div>
-            <h2 id="insightTitle">Что видно</h2>
-            <p id="insightText">Traffy сформулирует наблюдение после первой активной минуты.</p>
-          </div>
-        </section>
-
         <section class="sites-panel" aria-labelledby="sitesTitle">
           <div class="section-heading sites-heading">
-            <div>
-              <h2 id="sitesTitle">Сайты</h2>
-              <p>Только домены — без страниц и поисковых запросов</p>
+            <div class="heading-copy">
+              <h2 id="sitesTitle">Все сайты</h2>
+              <p>Полный локальный список за выбранный период</p>
             </div>
             <span class="compact-stat" id="domainCount">0</span>
           </div>
-          <ol class="sites-list" id="sitesList"></ol>
+
+          <div class="sites-toolbar">
+            <label class="site-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="5.5" />
+                <path d="m15 15 4 4" />
+              </svg>
+              <span class="sr-only">Найти домен</span>
+              <input id="siteSearch" type="search" placeholder="Найти домен" autocomplete="off" spellcheck="false" />
+            </label>
+
+            <div class="site-sort" id="siteSort" data-sort="time" role="group" aria-label="Сортировка сайтов">
+              <button class="site-sort-button is-active" type="button" data-sort="time" aria-pressed="true">Время</button>
+              <button class="site-sort-button" type="button" data-sort="visits" aria-pressed="false">Переходы</button>
+              <button class="site-sort-button" type="button" data-sort="recent" aria-pressed="false">Недавние</button>
+            </div>
+          </div>
+
+          <div class="sites-result-line">
+            <span id="sitesResultCount">0 сайтов</span>
+            <span id="sitesUpdatedAt">Обновлено по местному времени</span>
+          </div>
+
+          <ol class="sites-list" id="sitesList" aria-label="Полный список сайтов"></ol>
+
           <div class="empty-state" id="emptyState" hidden>
             <svg viewBox="0 0 48 48" aria-hidden="true">
               <path d="M8 34 18 22l7 7 15-18" />
@@ -143,8 +189,13 @@
             </svg>
             <div>
               <strong>Данных пока нет</strong>
-              <p>Откройте обычный сайт — первая точка появится примерно через минуту.</p>
+              <p>Откройте обычный сайт. Первая точка появится примерно через минуту.</p>
             </div>
+          </div>
+
+          <div class="search-empty" id="searchEmpty" hidden>
+            <strong>Такого домена нет</strong>
+            <p>Измените запрос, чтобы вернуться к полному списку.</p>
           </div>
         </section>
       </div>

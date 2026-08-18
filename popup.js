@@ -1,22 +1,44 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
 const HOUR_MS = 60 * 60 * 1000;
+const SYSTEM_TIME_ZONE =
+  Intl.DateTimeFormat().resolvedOptions().timeZone || "local";
+const SYSTEM_TIME_FORMATTER = new Intl.DateTimeFormat(undefined, {
+  hour: "numeric",
+  minute: "2-digit",
+});
+const SYSTEM_HOUR_FORMATTER = new Intl.DateTimeFormat(undefined, {
+  hour: "numeric",
+});
+const SYSTEM_DAY_FORMATTER = new Intl.DateTimeFormat(undefined, {
+  day: "numeric",
+  month: "short",
+});
+const SYSTEM_DATE_TIME_FORMATTER = new Intl.DateTimeFormat(undefined, {
+  day: "numeric",
+  month: "short",
+  hour: "numeric",
+  minute: "2-digit",
+});
+const SYSTEM_ZONE_FORMATTER = new Intl.DateTimeFormat(undefined, {
+  timeZoneName: "short",
+});
 const RANGE_LABELS = {
   1: {
     period: "Сегодня",
     chart: "Активность по времени",
-    caption: "Каждая точка — один час",
+    caption: "Одна точка соответствует одному часу",
     previous: "вчера",
   },
   7: {
     period: "Последние 7 дней",
     chart: "Динамика недели",
-    caption: "Каждая точка — один день",
+    caption: "Одна точка соответствует одному дню",
     previous: "прошлой неделей",
   },
   30: {
     period: "Последние 30 дней",
     chart: "Динамика месяца",
-    caption: "Каждая точка — один день",
+    caption: "Одна точка соответствует одному дню",
     previous: "предыдущими 30 днями",
   },
 };
@@ -29,6 +51,9 @@ const state = {
   statusTimer: null,
   previewTracking: true,
   requestId: 0,
+  siteQuery: "",
+  siteSort: "time",
+  siteSortTimer: null,
 };
 
 const elements = {
@@ -36,22 +61,36 @@ const elements = {
   activeRoute: document.querySelector("#activeRoute"),
   activeRouteText: document.querySelector("#activeRouteText"),
   attentionDial: document.querySelector("#attentionDial"),
+  averageVisitValue: document.querySelector("#averageVisitValue"),
   averageLabel: document.querySelector("#averageLabel"),
   averageValue: document.querySelector("#averageValue"),
+  changeCaption: document.querySelector("#changeCaption"),
+  changeValue: document.querySelector("#changeValue"),
   clearData: document.querySelector("#clearData"),
+  coverageCaption: document.querySelector("#coverageCaption"),
+  coverageValue: document.querySelector("#coverageValue"),
   dashboardContent: document.querySelector("#dashboardContent"),
   distributionLegend: document.querySelector("#distributionLegend"),
   domainCount: document.querySelector("#domainCount"),
   emptyState: document.querySelector("#emptyState"),
   exportData: document.querySelector("#exportData"),
   insightText: document.querySelector("#insightText"),
+  localClock: document.querySelector("#localClock"),
+  localTime: document.querySelector("#localTime"),
+  localZone: document.querySelector("#localZone"),
   peakValue: document.querySelector("#peakValue"),
   periodComparison: document.querySelector("#periodComparison"),
   periodLabel: document.querySelector("#periodLabel"),
   rangeButtons: [...document.querySelectorAll(".range-button")],
   rangeRail: document.querySelector("#rangeRail"),
   ringSegments: document.querySelector("#ringSegments"),
+  searchEmpty: document.querySelector("#searchEmpty"),
+  siteSearch: document.querySelector("#siteSearch"),
+  siteSort: document.querySelector("#siteSort"),
+  siteSortButtons: [...document.querySelectorAll(".site-sort-button")],
   sitesList: document.querySelector("#sitesList"),
+  sitesResultCount: document.querySelector("#sitesResultCount"),
+  sitesUpdatedAt: document.querySelector("#sitesUpdatedAt"),
   statusLine: document.querySelector("#statusLine"),
   storageNote: document.querySelector("#storageNote"),
   switchRate: document.querySelector("#switchRate"),
@@ -83,6 +122,55 @@ function formatBytes(bytes) {
   return `${Math.max(1, Math.round(bytes / 1024))} КБ`;
 }
 
+function sameLocalDay(left, right) {
+  return (
+    left.getFullYear() === right.getFullYear() &&
+    left.getMonth() === right.getMonth() &&
+    left.getDate() === right.getDate()
+  );
+}
+
+function formatSystemTime(timestamp) {
+  return SYSTEM_TIME_FORMATTER.format(new Date(timestamp));
+}
+
+function formatSystemHour(hourLabel) {
+  const date = new Date();
+  date.setHours(Number(hourLabel) || 0, 0, 0, 0);
+  return SYSTEM_HOUR_FORMATTER.format(date);
+}
+
+function formatTimeZone(timestamp) {
+  const part = SYSTEM_ZONE_FORMATTER.formatToParts(new Date(timestamp)).find(
+    (item) => item.type === "timeZoneName",
+  );
+  return part?.value || SYSTEM_TIME_ZONE;
+}
+
+function formatLastVisited(timestamp, now = Date.now()) {
+  if (!Number.isFinite(timestamp) || timestamp <= 0) return "Время не записано";
+
+  const date = new Date(timestamp);
+  const current = new Date(now);
+  if (sameLocalDay(date, current)) {
+    return `Сегодня, ${formatSystemTime(timestamp)}`;
+  }
+
+  const yesterday = new Date(current);
+  yesterday.setDate(current.getDate() - 1);
+  if (sameLocalDay(date, yesterday)) {
+    return `Вчера, ${formatSystemTime(timestamp)}`;
+  }
+
+  return SYSTEM_DATE_TIME_FORMATTER.format(date);
+}
+
+function localDateStamp(timestamp = Date.now()) {
+  const date = new Date(timestamp);
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 function visitsLabel(visits) {
   const mod10 = visits % 10;
   const mod100 = visits % 100;
@@ -91,6 +179,16 @@ function visitsLabel(visits) {
     return `${visits} перехода`;
   }
   return `${visits} переходов`;
+}
+
+function sitesLabel(count) {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${count} сайт`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${count} сайта`;
+  }
+  return `${count} сайтов`;
 }
 
 function setStatus(message, duration = 2400) {
@@ -121,7 +219,7 @@ function previewTimeline(days) {
       label:
         days === 1
           ? String(index).padStart(2, "0")
-          : `${String(date.getDate()).padStart(2, "0")}.${String(date.getMonth() + 1).padStart(2, "0")}`,
+          : SYSTEM_DAY_FORMATTER.format(date),
       valueMs: isQuietHour ? 0 : wave * (days === 1 ? 23 : 104) * 60_000,
     };
   });
@@ -129,18 +227,25 @@ function previewTimeline(days) {
 
 function createPreviewPayload(days) {
   const siteSeed = [
-    ["developer.chrome.com", 64, 7],
-    ["github.com", 38, 5],
-    ["figma.com", 24, 3],
-    ["mail.google.com", 17, 6],
-    ["youtube.com", 11, 2],
+    ["developer.chrome.com", 64, 7, 2],
+    ["github.com", 38, 5, 9],
+    ["figma.com", 24, 3, 24],
+    ["mail.google.com", 17, 6, 41],
+    ["youtube.com", 11, 2, 65],
+    ["notion.so", 9, 4, 83],
+    ["docs.google.com", 8, 3, 115],
+    ["stackoverflow.com", 7, 2, 162],
+    ["calendar.google.com", 6, 3, 198],
+    ["npmjs.com", 5, 2, 246],
+    ["news.ycombinator.com", 4, 2, 331],
+    ["wikipedia.org", 3, 1, 428],
   ];
   const multiplier = days === 1 ? 1 : days === 7 ? 4.8 : 17.4;
-  const sites = siteSeed.map(([domain, minutes, visits]) => ({
+  const sites = siteSeed.map(([domain, minutes, visits, minutesAgo]) => ({
     domain,
     durationMs: minutes * 60_000 * multiplier,
     visits: Math.round(visits * multiplier),
-    lastVisitedAt: Date.now(),
+    lastVisitedAt: Date.now() - minutesAgo * 60_000,
   }));
   const totalMs = sites.reduce((sum, site) => sum + site.durationMs, 0);
   const timeline = previewTimeline(days);
@@ -159,6 +264,12 @@ function createPreviewPayload(days) {
       activeDays: days,
       activeSlots: timeline.filter((point) => point.valueMs > 0).length,
       averageDailyMs: totalMs / days,
+      averageVisitMs: visits > 0 ? totalMs / visits : 0,
+      activeCoverage:
+        days === 1
+          ? timeline.filter((point) => point.valueMs > 0).length / 24
+          : 1,
+      changeMs: totalMs - totalMs * 0.87,
       peakPoint,
       visitsPerHour: visits / (totalMs / HOUR_MS),
       sites,
@@ -171,6 +282,8 @@ function createPreviewPayload(days) {
     settings: { enabled: state.previewTracking },
     activeDomain: state.previewTracking ? "developer.chrome.com" : null,
     storageBytes: 8128,
+    generatedAt: Date.now(),
+    timeZone: SYSTEM_TIME_ZONE,
     isPreview: true,
   };
 }
@@ -181,7 +294,12 @@ async function sendMessage(message) {
       state.previewTracking = Boolean(message.enabled);
     }
     if (message.type === "export-data") {
-      return { schemaVersion: 1, exportedAt: new Date().toISOString(), preview: true };
+      return {
+        schemaVersion: 1,
+        exportedAt: new Date().toISOString(),
+        timeZone: SYSTEM_TIME_ZONE,
+        preview: true,
+      };
     }
     return createPreviewPayload(message.days || state.days);
   }
@@ -352,7 +470,10 @@ function renderTimeline(summary) {
       fill: "transparent",
     });
     const title = document.createElementNS(SVG_NS, "title");
-    title.textContent = `${summary.timeline[index].label}: ${formatDuration(point.value)}`;
+    const pointLabel = summary.days === 1
+      ? formatSystemHour(summary.timeline[index].label)
+      : summary.timeline[index].label;
+    title.textContent = `${pointLabel}: ${formatDuration(point.value)}`;
     hit.append(title);
   });
 
@@ -377,7 +498,10 @@ function renderTimeline(summary) {
       y: 117,
       "text-anchor": index === 0 ? "start" : index === values.length - 1 ? "end" : "middle",
     });
-    label.textContent = summary.timeline[index]?.label || "";
+    const rawLabel = summary.timeline[index]?.label || "";
+    label.textContent = summary.days === 1
+      ? formatSystemHour(rawLabel)
+      : rawLabel;
   });
 
   elements.timelineChart.setAttribute(
@@ -386,32 +510,81 @@ function renderTimeline(summary) {
   );
 }
 
+function filteredAndSortedSites(summary) {
+  const query = state.siteQuery.trim().toLocaleLowerCase();
+  const sites = summary.sites.filter((site) =>
+    site.domain.toLocaleLowerCase().includes(query),
+  );
+
+  return sites.sort((left, right) => {
+    if (state.siteSort === "visits") {
+      return right.visits - left.visits || right.durationMs - left.durationMs;
+    }
+    if (state.siteSort === "recent") {
+      return right.lastVisitedAt - left.lastVisitedAt || right.durationMs - left.durationMs;
+    }
+    return right.durationMs - left.durationMs;
+  });
+}
+
 function renderSites(summary) {
+  const sites = filteredAndSortedSites(summary);
+  const hasData = summary.sites.length > 0;
+  const hasResults = sites.length > 0;
+  const fragment = document.createDocumentFragment();
+
   elements.sitesList.replaceChildren();
-  const visibleSites = summary.sites.slice(0, 5);
-  elements.emptyState.hidden = visibleSites.length > 0;
-  elements.sitesList.hidden = visibleSites.length === 0;
+  elements.emptyState.hidden = hasData;
+  elements.searchEmpty.hidden = !hasData || hasResults;
+  elements.sitesList.hidden = !hasData || !hasResults;
+  elements.sitesResultCount.textContent = state.siteQuery
+    ? `${sitesLabel(sites.length)} из ${summary.sites.length}`
+    : sitesLabel(summary.sites.length);
 
-  visibleSites.forEach((site, index) => {
+  sites.forEach((site, index) => {
     const share = summary.totalMs > 0 ? (site.durationMs / summary.totalMs) * 100 : 0;
+    const averageVisitMs = site.visits > 0 ? site.durationMs / site.visits : 0;
     const item = document.createElement("li");
-    item.className = `site-row tone-${index}`;
+    item.className = `site-row tone-${Math.min(index, 3)}`;
 
-    const dot = document.createElement("span");
-    dot.className = "site-dot";
-    dot.setAttribute("aria-hidden", "true");
+    const head = document.createElement("div");
+    head.className = "site-row-head";
 
-    const details = document.createElement("div");
-    details.className = "site-details";
-    const primary = document.createElement("div");
-    primary.className = "site-primary";
+    const rank = document.createElement("span");
+    rank.className = "site-rank";
+    rank.textContent = String(index + 1);
+    rank.setAttribute("aria-label", `Место ${index + 1}`);
+
+    const titleGroup = document.createElement("div");
+    titleGroup.className = "site-title-group";
     const domain = document.createElement("span");
     domain.className = "site-domain";
     domain.textContent = site.domain;
-    const visits = document.createElement("span");
-    visits.className = "site-visits";
-    visits.textContent = visitsLabel(site.visits);
-    primary.append(domain, visits);
+    const lastSeen = document.createElement("span");
+    lastSeen.className = "site-last-seen";
+    lastSeen.textContent = `Последняя активность: ${formatLastVisited(site.lastVisitedAt)}`;
+    titleGroup.append(domain, lastSeen);
+
+    const time = document.createElement("span");
+    time.className = "site-time";
+    time.textContent = formatDuration(site.durationMs, true);
+
+    head.append(rank, titleGroup, time);
+
+    const meta = document.createElement("div");
+    meta.className = "site-meta";
+    const shareChip = document.createElement("span");
+    shareChip.className = "site-chip is-share";
+    shareChip.textContent = `${Math.round(share)}% времени`;
+    const visitsChip = document.createElement("span");
+    visitsChip.className = "site-chip";
+    visitsChip.textContent = visitsLabel(site.visits);
+    const averageChip = document.createElement("span");
+    averageChip.className = "site-chip";
+    averageChip.textContent = averageVisitMs > 0
+      ? `ср. ${formatDuration(averageVisitMs, true)}`
+      : "среднее —";
+    meta.append(shareChip, visitsChip, averageChip);
 
     const meter = document.createElement("meter");
     meter.className = "site-meter";
@@ -419,14 +592,12 @@ function renderSites(summary) {
     meter.max = 100;
     meter.value = share;
     meter.setAttribute("aria-label", `${site.domain}: ${Math.round(share)}% времени`);
-    details.append(primary, meter);
 
-    const time = document.createElement("span");
-    time.className = "site-time";
-    time.textContent = formatDuration(site.durationMs, true);
-    item.append(dot, details, time);
-    elements.sitesList.append(item);
+    item.append(head, meta, meter);
+    fragment.append(item);
   });
+
+  elements.sitesList.append(fragment);
 }
 
 function renderComparison(summary) {
@@ -445,7 +616,7 @@ function renderComparison(summary) {
 
 function peakLabel(summary) {
   const timeLabel = summary.days === 1
-    ? `${summary.peakPoint.label}:00`
+    ? formatSystemHour(summary.peakPoint.label)
     : summary.peakPoint.label;
   return `${timeLabel} · ${formatDuration(summary.peakPoint.valueMs, true)}`;
 }
@@ -491,6 +662,44 @@ function renderKpis(summary) {
   elements.peakValue.textContent = peakLabel(summary);
 }
 
+function renderSignals(summary) {
+  elements.averageVisitValue.textContent = summary.averageVisitMs > 0
+    ? formatDuration(summary.averageVisitMs, true)
+    : "—";
+  elements.coverageValue.textContent = summary.totalMs > 0
+    ? `${Math.round(summary.activeCoverage * 100)}%`
+    : "—";
+  elements.coverageCaption.textContent = summary.days === 1
+    ? "часов с активностью"
+    : "дней с активностью";
+
+  elements.changeValue.removeAttribute("data-direction");
+  if (summary.previousTotalMs <= 0) {
+    elements.changeValue.textContent = "—";
+  } else {
+    elements.changeValue.dataset.direction = summary.changeMs > 0
+      ? "up"
+      : summary.changeMs < 0
+        ? "down"
+        : "flat";
+    const sign = summary.changeMs > 0 ? "+" : summary.changeMs < 0 ? "−" : "";
+    elements.changeValue.textContent = `${sign}${formatDuration(Math.abs(summary.changeMs), true)}`;
+  }
+  elements.changeCaption.textContent = `к ${RANGE_LABELS[summary.days].previous}`;
+}
+
+function renderLocalContext(payload) {
+  const timestamp = Number(payload.generatedAt) || Date.now();
+  const zone = formatTimeZone(timestamp);
+  const time = formatSystemTime(timestamp);
+  const timeZone = payload.timeZone || SYSTEM_TIME_ZONE;
+
+  elements.localTime.textContent = time;
+  elements.localZone.textContent = zone;
+  elements.localClock.title = `Обновлено ${time} · ${timeZone}`;
+  elements.sitesUpdatedAt.textContent = `Обновлено ${time} · ${zone}`;
+}
+
 function render(payload) {
   state.payload = payload;
   const { summary, settings, activeDomain, storageBytes, isPreview } = payload;
@@ -523,9 +732,11 @@ function render(payload) {
 
   renderComparison(summary);
   renderKpis(summary);
+  renderSignals(summary);
   renderTimeline(summary);
   renderDistribution(summary);
   renderSites(summary);
+  renderLocalContext(payload);
 }
 
 function setRangeState(days, animate) {
@@ -542,6 +753,41 @@ function setRangeState(days, animate) {
     void elements.rangeRail.offsetWidth;
     elements.rangeRail.classList.remove("no-motion");
   }
+}
+
+function setSiteSortState(sort, animate) {
+  if (!animate) elements.siteSort.classList.add("no-motion");
+  state.siteSort = sort;
+  elements.siteSort.dataset.sort = sort;
+  elements.siteSortButtons.forEach((button) => {
+    const selected = button.dataset.sort === sort;
+    button.classList.toggle("is-active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  if (!animate) {
+    void elements.siteSort.offsetWidth;
+    elements.siteSort.classList.remove("no-motion");
+  }
+}
+
+function refreshSites({ animate = false } = {}) {
+  if (!state.payload?.summary) return;
+  window.clearTimeout(state.siteSortTimer);
+
+  if (!animate) {
+    elements.sitesList.classList.add("no-motion");
+    renderSites(state.payload.summary);
+    void elements.sitesList.offsetWidth;
+    elements.sitesList.classList.remove("no-motion", "is-switching");
+    return;
+  }
+
+  elements.sitesList.classList.add("is-switching");
+  state.siteSortTimer = window.setTimeout(() => {
+    renderSites(state.payload.summary);
+    void elements.sitesList.offsetWidth;
+    elements.sitesList.classList.remove("is-switching");
+  }, 70);
 }
 
 async function loadDashboard(days = state.days, { animate = false } = {}) {
@@ -588,7 +834,7 @@ async function exportLedger() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `traffy-${new Date().toISOString().slice(0, 10)}.json`;
+    anchor.download = `traffy-${localDateStamp()}.json`;
     anchor.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
     setStatus("Локальная история экспортирована");
@@ -600,6 +846,20 @@ async function exportLedger() {
 elements.rangeButtons.forEach((button) => {
   button.addEventListener("click", (event) => {
     loadDashboard(Number(button.dataset.days), { animate: event.detail > 0 });
+  });
+});
+
+elements.siteSearch.addEventListener("input", () => {
+  state.siteQuery = elements.siteSearch.value;
+  refreshSites({ animate: false });
+});
+
+elements.siteSortButtons.forEach((button) => {
+  button.addEventListener("click", (event) => {
+    const sort = button.dataset.sort;
+    const animate = event.detail > 0;
+    setSiteSortState(sort, animate);
+    refreshSites({ animate });
   });
 });
 

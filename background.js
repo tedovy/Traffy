@@ -171,6 +171,8 @@ async function dashboardPayload(days) {
     settings,
     activeDomain: session?.domain || null,
     storageBytes: bytesInUse,
+    generatedAt: Date.now(),
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "local",
   };
 }
 
@@ -257,6 +259,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       return {
         schemaVersion: 1,
         exportedAt: new Date().toISOString(),
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "local",
         activityBuckets: buckets,
       };
     }

@@ -64,6 +64,9 @@ test("builds a sorted range summary", () => {
   assert.equal(summary.peakPoint.label, "13");
   assert.equal(summary.peakPoint.valueMs, 70_000);
   assert.equal(summary.activeSlots, 1);
+  assert.equal(summary.averageVisitMs, 35_000);
+  assert.equal(summary.activeCoverage, 1 / 24);
+  assert.equal(summary.changeMs, 70_000);
   assert.ok(summary.visitsPerHour > 100);
   assert.equal(summary.topThreeShare, 1);
   assert.equal(summary.trendPercent, null);

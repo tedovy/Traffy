@@ -11,7 +11,8 @@ Traffy — лёгкое расширение Chrome Manifest V3 для лока�
 - периоды «Сегодня», 7 и 30 дней;
 - линейный график активности со средним значением и пиковым отрезком;
 - разомкнутая диаграмма распределения времени без пересекающихся дуг;
-- среднее время в день, число активных часов, переходы в час и доля топ-сайтов;
+- среднее время в день и между переходами, активные часы/дни, охват периода,
+  изменение к прошлому периоду, переходы в час и концентрация топ-3;
 - понятное наблюдение о концентрации, переключениях или изменении веб-времени;
 - список доменов с длительностью, долей и числом переходов;
 - пауза, безопасная двухшаговая очистка и экспорт локальной истории в JSON;
@@ -67,7 +68,8 @@ Traffy is a lightweight Manifest V3 Chrome extension for local web-time analysis
 - Today, 7-day, and 30-day ranges;
 - an activity line chart with an average guide and peak period;
 - a separated-arc distribution chart with no overlapping segments;
-- daily average, active hours, transitions per hour, and top-site concentration;
+- daily and per-transition averages, active hours/days, period coverage,
+  change versus the previous period, transitions per hour, and top-three concentration;
 - a plain-language observation about concentration, switching, or period change;
 - domain ranking with duration, share, and transition count;
 - pause, safe two-step clearing, and local-history JSON export;

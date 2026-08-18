@@ -22,5 +22,16 @@ chrome-profile/
 *.crx
 *.zip
 
-# Generated visual-review captures
-.impeccable/review/*.png
+# Local AI agents, skills, and design-review tooling
+.agents/
+.impeccable/
+.codex/
+.claude/
+.context7/
+.mcp/
+AGENTS.md
+
+# Local planning and design working files
+plans/
+DESIGN.md
+PRODUCT.md
